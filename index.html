@@ -113,10 +113,11 @@ const dot=w=>w.t==='Macerati'?'#e48a2a':DOT[w.col]||(w.t.includes('ross')?DOT.r:
 /* ---------- nodi ---------- */
 const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
+const soloCalice=w=>w.c&&w.pr==null;
 function root(){
-  const W=D.vini;
+  const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
   const items=[
-    ['Vini al calice',()=>lista('Vini al calice',W.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true})],
+    ['Vini al calice',()=>lista('Vini al calice',ALL.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true})],
     ['Vini per tipologia',()=>menu('Vini per tipologia',group(W,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>t==='Champagne'
       ?menu('Vini per tipologia: '+t,group(wt,w=>w.z||'Champagne').map(([z,wz])=>[z,()=>lista('Vini per tipologia: '+t+' - '+z,wz,null)]))
       :menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])),wt.length]))],
@@ -126,7 +127,7 @@ function root(){
     ['Vini per zona di produzione',()=>menu('Vini per zona di produzione',group(W,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>menu('Vini per zona: '+l,group(wl,w=>w.z||'Altre zone').map(([z,wz])=>[z,()=>lista('Vini per zona: '+z,wz,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wz.length])),wl.length]))],
     ['Grandi formati',()=>lista('Grandi formati',W.filter(w=>w.ml>750),w=>fmtN(w.ml),{sort:(a,b)=>parseFloat(a.match(/\(([\d,]+)/)[1].replace(',','.'))-parseFloat(b.match(/\(([\d,]+)/)[1].replace(',','.'))})]
   ];
-  if(fav.size)items.push(['I miei preferiti',()=>lista('I miei preferiti',W.filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true})]);
+  if(fav.size)items.push(['I miei preferiti',()=>lista('I miei preferiti',ALL.filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true})]);
   return menu('Carta dei vini',items);
 }
 
@@ -148,7 +149,7 @@ function draw(){
     if(!$('#q')){m.innerHTML='<div class="srch"><input id="q" type="search" placeholder="Cerca vino, produttore, vitigno, zona…" aria-label="Cerca"></div><div id="res"></div>';$('#q').value=n.q||'';setTimeout(()=>$('#q').focus(),50)}
     const q=norm(n.q).trim(),r=$('#res');
     if(q.length<2){r.innerHTML='<p class="nothing">Scrivi almeno due lettere.</p>';return}
-    const ws=D.vini.filter(w=>norm([w.n,w.p,w.v,w.l,w.z,w.d,w.a].join(' ')).includes(q));
+    const ws=D.vini.filter(w=>!soloCalice(w)&&norm([w.n,w.p,w.v,w.l,w.z,w.d,w.a].join(' ')).includes(q));
     r.innerHTML=ws.length?group(ws,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([g,wg])=>`<h2 class="grp">${esc(g)}</h2>`+byProd(wg,{})).join(''):'<p class="nothing">Nessun vino trovato.</p>';
     return;
   }
