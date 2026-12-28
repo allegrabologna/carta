@@ -97,7 +97,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TIPI=['Champagne','Spumanti bianchi','Spumanti rosati','Spumanti rossi','Vini bianchi','Macerati','Vini rosati','Vini rossi','Vini da dessert','Distillati','Birre','Altro'];
 const DOT={b:'#e9d23c',r:'#8e1b2c',o:'#f2a0ad'};
 const eur=n=>n==null?'':'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' l':ml+' ml';
+const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' lt':ml+' ml';
 const fmtN=ml=>({375:'Mezza bottiglia',750:'Bottiglia',1500:'Magnum',3000:'Jéroboam',1000:'Litro'}[ml]||'Bottiglia')+' ('+fmt(ml)+')';
 let D=null,ordL=[],NAZ=[];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('allegra-preferiti')||'[]'))}catch{}
