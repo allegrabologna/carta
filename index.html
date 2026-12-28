@@ -117,6 +117,7 @@ const dot=w=>w.t==='Macerati'?'#e48a2a':DOT[w.col]||(w.t.includes('ross')?DOT.r:
 /* ---------- nodi ---------- */
 const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
+const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
 const soloCalice=w=>w.c&&w.pr==null;
 function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
@@ -138,7 +139,7 @@ function root(){
 /* ---------- render ---------- */
 const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
 function row(w,opts){
-  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${opts.noProd?'':'<span class="pp">'+esc(w.p)+'</span><br>'}${w.l.split(', ').slice(1).join(', ')?esc(w.l.split(', ').slice(1).join(', '))+'<br>':''}${esc(w.naz)}${w.ml!==750&&!opts.calice?', '+fmt(w.ml):''}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(w.v||'')}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
+  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${opts.noProd?'':'<span class="pp">'+esc(w.p)+'</span><br>'}${w.l.split(', ').slice(1).join(', ')?esc(w.l.split(', ').slice(1).join(', '))+'<br>':''}${esc(w.naz)}${w.ml!==750&&!opts.calice?', '+fmt(w.ml):''}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
 }
 const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
 function draw(){
@@ -163,7 +164,7 @@ function go(node){const cur=stack[stack.length-1];if(cur)cur.scroll=$('#m').scro
 function detail(id){
   const w=D.vini.find(x=>x.id===id);if(!w)return;
   const cur=stack[stack.length-1],cal=!!(cur&&cur.opts&&cur.opts.calice&&w.c);
-  const rows=[['Produttore',w.p],['Denominazione d’origine',w.d],['Tipologia',w.s==='Macerato'?'Vino macerato':(!w.s||w.s==='Tranquillo')?(({b:'Bianco',r:'Rosso',o:'Rosato'}[w.col||(/ross/i.test(w.t)?'r':/rosat/i.test(w.t)?'o':/bianc/i.test(w.t)?'b':'')]||'Vino')+' fermo'):[w.s,{b:'bianco',r:'rosso',o:'rosato'}[w.col]||''].join(' ').trim()],['Zona di produzione',[w.naz,w.l.split(', ').slice(1).join(', '),w.z].filter(Boolean).join(' - ')],['Vitigno',w.v],['Gradi',w.g?w.g+'%':''],['Prezzo '+(fmtN(w.ml).replace(/ \(.*/,'').toLowerCase())+' ('+fmt(w.ml)+')',cal?'':eur(w.pr)],['Prezzo al calice',w.c&&(cal||w.pr==null)?eur(w.c):'']].filter(r=>r[1]);
+  const rows=[['Produttore',w.p],['Denominazione d’origine',w.d],['Tipologia',w.s==='Macerato'?'Vino macerato':(!w.s||w.s==='Tranquillo')?(({b:'Bianco',r:'Rosso',o:'Rosato'}[w.col||(/ross/i.test(w.t)?'r':/rosat/i.test(w.t)?'o':/bianc/i.test(w.t)?'b':'')]||'Vino')+' fermo'):[w.s,{b:'bianco',r:'rosso',o:'rosato'}[w.col]||''].join(' ').trim()],['Zona di produzione',[w.naz,w.l.split(', ').slice(1).join(', '),w.z].filter(Boolean).join(' - ')],['Vitigno',uve(w.v)],['Gradi',w.g?w.g+'%':''],['Prezzo '+(fmtN(w.ml).replace(/ \(.*/,'').toLowerCase())+' ('+fmt(w.ml)+')',cal?'':eur(w.pr)],['Prezzo al calice',w.c&&(cal||w.pr==null)?eur(w.c):'']].filter(r=>r[1]);
   $('#det').innerHTML=`<div class="hd"><span>${esc(w.n)}${w.a?' '+esc(w.a):''}</span><button aria-label="Chiudi" id="dx">×</button></div><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table><div class="ft"><span>${esc(w.id)}</span><img src="logo.svg" alt=""></div>`;
   $('#det').showModal();$('#dx').onclick=()=>$('#det').close();
 }
