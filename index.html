@@ -14,6 +14,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--w);font:16px/1.4 "Work Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid #d9a441;outline-offset:2px}
+@media (hover:none),(pointer:coarse){:focus,:focus-visible{outline:none}}
+dialog:focus,dialog :focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
