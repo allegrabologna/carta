@@ -123,7 +123,9 @@ function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
   const items=[
     ['Vini al calice',()=>lista('Vini al calice',ALL.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true})],
-    ['Vini per tipologia',()=>menu('Vini per tipologia',group(W,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>lista(t,wt,null),wt.length]))],
+    ['Vini per tipologia',()=>menu('Vini per tipologia',group(W,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>t==='Champagne'
+      ?lista(t,wt,null)
+      :menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])),wt.length]))],
     ['Vini per regione',()=>menu('Vini per regione',group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>menu('Vini per regione: '+n,group(wn,w=>w.l,ordLuogo).map(([l,wl])=>[l.split(', ').slice(1).join(', ')||l,()=>lista('Vini per regione: '+l,wl,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wl.length])),wn.length]))],
     ['Vini per vitigno',()=>menu('Vini per vitigno',group(W,vit1).map(([v,wv])=>[v,()=>lista('Vini per vitigno: '+v,wv,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wv.length]))],
     ['Vini per produttore',()=>menu('Vini per produttore',group(W,w=>w.p).map(([p,wp])=>[p,()=>lista(p,wp,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),noProd:true}),wp.length]))],
