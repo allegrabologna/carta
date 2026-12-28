@@ -127,7 +127,7 @@ function root(){
     ['Vini al calice',()=>lista('Vini al calice',ALL.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true})],
     ['Vini per tipologia',()=>menu('Vini per tipologia',group(W,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>t==='Champagne'
       ?lista(t,wt,null,{zona:true,noPP:true})
-      :t==='Spumanti bianchi'
+      :/^Spumanti (bianchi|rosati|rossi)$/.test(t)
       ?menu('Vini per tipologia: '+t,group(wt,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>lista(t+' - '+n,wn,w=>w.l.split(', ').slice(1).join(', ')||n,{sort:ordLuogoR,noNaz:true,prov:n==='Italia'}),wn.length]))
       :menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])),wt.length]))],
     ['Vini per regione',()=>menu('Vini per regione',group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>menu('Vini per regione: '+n,group(wn,w=>w.l,ordLuogo).map(([l,wl])=>[l.split(', ').slice(1).join(', ')||l,()=>lista('Vini per regione: '+l,wl,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wl.length])),wn.length]))],
