@@ -124,7 +124,7 @@ function root(){
   const items=[
     ['Vini al calice',()=>lista('Vini al calice',ALL.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true})],
     ['Vini per tipologia',()=>menu('Vini per tipologia',group(W,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>t==='Champagne'
-      ?lista(t,wt,null)
+      ?lista(t,wt,null,{noReg:true})
       :menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])),wt.length]))],
     ['Vini per regione',()=>menu('Vini per regione',group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>menu('Vini per regione: '+n,group(wn,w=>w.l,ordLuogo).map(([l,wl])=>[l.split(', ').slice(1).join(', ')||l,()=>lista('Vini per regione: '+l,wl,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wl.length])),wn.length]))],
     ['Vini per vitigno',()=>menu('Vini per vitigno',group(W,vit1).map(([v,wv])=>[v,()=>lista('Vini per vitigno: '+v,wv,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wv.length]))],
@@ -139,7 +139,7 @@ function root(){
 /* ---------- render ---------- */
 const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
 function row(w,opts){
-  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${opts.noProd?'':'<span class="pp">'+esc(w.p)+'</span><br>'}${w.l.split(', ').slice(1).join(', ')?esc(w.l.split(', ').slice(1).join(', '))+'<br>':''}${esc(w.naz)}${w.ml!==750&&!opts.calice?', '+fmt(w.ml):''}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
+  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${opts.noProd?'':'<span class="pp">'+esc(w.p)+'</span><br>'}${!opts.noReg&&w.l.split(', ').slice(1).join(', ')?esc(w.l.split(', ').slice(1).join(', '))+'<br>':''}${esc(w.naz)}${w.ml!==750&&!opts.calice?', '+fmt(w.ml):''}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
 }
 const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
 function draw(){
