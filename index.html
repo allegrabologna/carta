@@ -121,7 +121,7 @@ const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
 const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
 const ordLuogoR=(a,b)=>{const i=x=>{const k=ordL.findIndex(l=>l.split(', ').slice(1).join(', ')===x);return k<0?999:k};return i(a)-i(b)||alpha(a,b)};
-const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const fH=f?(w.ml===1500?'<b class="mg">Magnum</b>':esc(f)):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
+const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const GF={1000:'Litro',1500:'Magnum',3000:'Jéroboam',4500:'Réhoboam',5000:'Jéroboam',6000:'Mathusalem',9000:'Salmanazar',12000:'Balthazar',15000:'Nabuchodonosor'};const fH=f?(w.ml>750&&GF[w.ml]?'<b class="mg">'+GF[w.ml]+'</b>':esc(f)):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
 const soloCalice=w=>w.c&&w.pr==null;
 function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
