@@ -68,7 +68,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 .w .t i.fz{background-image:radial-gradient(circle at 32% 66%,#fff 0 1.5px,transparent 1.9px),radial-gradient(circle at 62% 46%,#fff 0 1.15px,transparent 1.5px),radial-gradient(circle at 40% 30%,#fff 0 .9px,transparent 1.25px),radial-gradient(circle at 70% 76%,#fff 0 .8px,transparent 1.15px)}
 .w .s{font-size:13px;color:#3d2a2d;line-height:1.4}
 .w .s .pp{font-size:14px;font-weight:600;color:var(--w)}
-.w .s .mg{font-size:14.5px;font-weight:600}.w .v{font-size:12px;font-style:italic;color:#3d2a2d}
+.w .t .mg{font-weight:600}.w .v{font-size:12px;font-style:italic;color:#3d2a2d}
 .w .pr{font-size:13px;color:#222;text-align:right;white-space:nowrap}
 .w .h{grid-row:1/4;grid-column:3;align-self:center;width:44px;height:44px;display:grid;place-items:center}
 .w .h svg{width:26px;height:26px;fill:transparent;stroke:var(--w);stroke-width:2}
@@ -121,7 +121,7 @@ const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
 const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
 const ordLuogoR=(a,b)=>{const i=x=>{const k=ordL.findIndex(l=>l.split(', ').slice(1).join(', ')===x);return k<0?999:k};return i(a)-i(b)||alpha(a,b)};
-const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const GF={1000:'Litro',1500:'Magnum',3000:'Jéroboam',4500:'Réhoboam',5000:'Jéroboam',6000:'Mathusalem',9000:'Salmanazar',12000:'Balthazar',15000:'Nabuchodonosor'};const fH=f?(w.ml>750&&GF[w.ml]?'<b class="mg">'+GF[w.ml]+'</b>':esc(f)):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
+const GF={1000:'Litro',1500:'Magnum',3000:'Jéroboam',4500:'Réhoboam',5000:'Jéroboam',6000:'Mathusalem',9000:'Salmanazar',12000:'Balthazar',15000:'Nabuchodonosor'};const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const fH=f&&!(w.ml>750&&GF[w.ml])?esc(f):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
 const soloCalice=w=>w.c&&w.pr==null;
 function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
@@ -131,7 +131,7 @@ function root(){
     ['Vini per regione',()=>menu('Vini per regione',(()=>{const out=[];let cur=null;group(W,w=>w.l,ordLuogo).forEach(([l,wl])=>{const n=l.split(', ')[0],r=l.split(', ').slice(1).join(', ')||n;if(n!==cur){out.push([n,null]);cur=n}out.push([r,()=>lista('Vini per regione: '+l,wl,null,{noPP:true,prov:n==='Italia',tipoOrd:true}),wl.length])});return out})())],
     ['Vini per vitigno',()=>menu('Vini per vitigno',group(W,vit1).map(([v,wv])=>[v,()=>lista('Vini per vitigno: '+v,wv,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),prov:true,noPP:true}),wv.length]))],
     ['Vini per produttore',()=>menu('Vini per produttore',(()=>{const out=[];group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).forEach(([n,wn])=>{out.push([n,null]);group(wn,w=>w.p).forEach(([p,wp])=>out.push([p,()=>lista(p,wp,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),noProd:true,prov:true}),wp.length]))});return out})())],
-    ['Grandi formati',()=>lista('Grandi formati',W.filter(w=>w.ml>750),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),flat:true})]
+    ['Grandi formati da raffreddare',()=>lista('Grandi formati da raffreddare',W.filter(w=>w.ml>750),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),flat:true})]
   ];
   if(fav.size)items.push(['I miei preferiti',()=>lista('I miei preferiti',ALL.filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true})]);
   return menu('Carta dei vini',items);
@@ -140,7 +140,7 @@ function root(){
 /* ---------- render ---------- */
 const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
 function row(w,opts){
-  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${sub(w,opts)}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
+  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}${!opts.calice&&w.ml>750&&GF[w.ml]?' - <b class="mg">'+GF[w.ml]+'</b>':''}</span></div><div class="s" x-apple-data-detectors="false">${sub(w,opts)}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
 }
 const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>(opts.tipoOrd?ordR(a.t)-ordR(b.t):0)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
 function draw(){
