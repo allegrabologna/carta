@@ -108,7 +108,7 @@ let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('allegra-prefe
 const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{}};
 const stack=[];
 
-const ordT=t=>{const i=TIPI.indexOf(t);return i<0?99:i};
+const ordT=t=>{const i=TIPI.indexOf(t);return i<0?99:i};const TIPI_R=['Vini bianchi','Champagne','Spumanti bianchi','Vini macerati','Vini rosati','Spumanti rosati','Vini rossi','Spumanti rossi','Vini da dessert'];const ordR=t=>{const i=TIPI_R.indexOf(t);return i<0?99:i};
 const ordLuogo=(a,b)=>{const i=ordL.indexOf(a),j=ordL.indexOf(b);return (i<0?999:i)-(j<0?999:j)||a.localeCompare(b)};
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const alpha=(a,b)=>norm(a).localeCompare(norm(b));
@@ -143,7 +143,7 @@ const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8
 function row(w,opts){
   return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}</span></div><div class="s" x-apple-data-detectors="false">${sub(w,opts)}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
 }
-const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>(opts.tipoOrd?ordT(a.t)-ordT(b.t):0)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
+const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>(opts.tipoOrd?ordR(a.t)-ordR(b.t):0)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
 function draw(){
   const n=stack[stack.length-1],m=$('#m');
   $('#crumb').textContent=n.title;$('#back').style.visibility=stack.length>1||n.kind==='search'?'visible':'hidden';
