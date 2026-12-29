@@ -38,10 +38,10 @@ dialog:focus,dialog :focus{outline:none}
 
 <style>
 .app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto}
-header{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;height:64px;padding:0 6px}
+header{display:grid;grid-template-columns:112px 1fr 112px;align-items:center;height:64px;padding:0 6px}
 header button{height:56px;display:grid;place-items:center}
 header button svg{width:30px;height:30px;fill:none;stroke:var(--w);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-header img{height:52px;justify-self:center;cursor:pointer}
+header img{height:52px;justify-self:center;cursor:pointer}header #back{justify-self:start;width:56px}header .rt{display:flex;justify-self:end}header .rt button{width:52px}#favs{position:relative}#favs svg{fill:#f2c200;stroke:#8a6d00;stroke-width:1.6}#favn{position:absolute;top:6px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--w);color:#fff;font-size:12px;line-height:19px;font-weight:600;text-align:center}#favn[hidden]{display:none}
 #crumb{border-top:1px solid #8a8284;border-bottom:1px solid #8a8284;text-align:center;padding:6px 10px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0 24px}
 footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
@@ -50,7 +50,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
   <header>
     <button id="back" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
     <img src="logo.svg" alt="Allegra Bar e Trattoria" id="home">
-    <button id="find" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>
+    <div class="rt"><button id="favs" aria-label="I miei preferiti"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg><span id="favn" hidden>0</span></button><button id="find" aria-label="Cerca"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button></div>
   </header>
   <div id="crumb">Carta dei vini</div>
 
@@ -103,9 +103,9 @@ const DOT={b:'#e9d23c',r:'#8e1b2c',o:'#f2a0ad'};
 const eur=n=>n==null?'':'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' lt':ml+' ml';
 const fmtN=ml=>({375:'Mezza bottiglia',750:'Bottiglia',1500:'Magnum',3000:'Jéroboam',1000:'Litro'}[ml]||'Bottiglia')+' ('+fmt(ml)+')';
-let D=null,ordL=[],NAZ=[];
+let D=null,ordL=[],NAZ=[];const ALLV=()=>D?D.vini:[];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('allegra-preferiti')||'[]'))}catch{}
-const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{}};
+const favCount=()=>{const e=document.getElementById('favn');if(!e)return;const n=D?D.vini.filter(w=>fav.has(w.id)).length:fav.size;e.textContent=n;e.hidden=!n};const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{};favCount()};const favNode=()=>lista('I miei preferiti',ALLV().filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true,noPP:true,prov:true});
 const stack=[];
 
 const ordT=t=>{const i=TIPI.indexOf(t);return i<0?99:i};const TIPI_R=['Vini bianchi','Champagne','Spumanti bianchi','Vini macerati','Vini rosati','Spumanti rosati','Vini rossi','Spumanti rossi','Vini da dessert'];const ordR=t=>{const i=TIPI_R.indexOf(t);return i<0?99:i};
@@ -133,7 +133,7 @@ function root(){
     ['Vini per produttore',()=>menu('Vini per produttore',(()=>{const out=[];group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).forEach(([n,wn])=>{out.push([n,null]);group(wn,w=>w.p).forEach(([p,wp])=>out.push([p,()=>lista(p,wp,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),noProd:true,prov:true}),wp.length]))});return out})())],
     ['Grandi formati da raffreddare',()=>lista('Grandi formati da raffreddare',W.filter(w=>w.ml>750),w=>w.naz,{sort:(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99),noPP:true,prov:true,noNaz:true})]
   ];
-  if(fav.size)items.push(['I miei preferiti',()=>lista('I miei preferiti',ALL.filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true})]);
+  if(fav.size)items.push(['I miei preferiti',favNode]);
   return menu('Carta dei vini',items);
 }
 
@@ -176,17 +176,17 @@ $('#cover').addEventListener('click',start);$('#cover').addEventListener('keydow
 $('#det').addEventListener('click',e=>{if(e.target===$('#det'))$('#det').close()});
 $('#back').onclick=()=>{if(stack.length>1){stack.pop();draw()}};
 $('#home').onclick=()=>{stack.length=0;go(root())};
-$('#find').onclick=()=>{if(stack[stack.length-1].kind!=='search')go({title:'Cerca',kind:'search',q:''})};
+$('#favs').onclick=()=>{const c=stack[stack.length-1];if(!(c.opts&&c.opts.fav))go(favNode())};$('#find').onclick=()=>{if(stack[stack.length-1].kind!=='search')go({title:'Cerca',kind:'search',q:''})};
 $('#m').addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]');
-  if(f){const id=f.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);saveFav();f.setAttribute('aria-pressed',fav.has(id));if(stack.length===1){stack[0]=root();draw()}return}
+  if(f){const id=f.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);saveFav();f.setAttribute('aria-pressed',fav.has(id));const cur=stack[stack.length-1];if(stack.length===1){stack[0]=root();draw()}else if(cur.opts&&cur.opts.fav){cur.scroll=$('#m').scrollTop;stack[stack.length-1]=favNode();stack[stack.length-1].scroll=cur.scroll;draw()}return}
   const b=e.target.closest('[data-i]');if(b){const n=stack[stack.length-1];go(n.items[+b.dataset.i][1]());return}
   const w=e.target.closest('.w');if(w)detail(w.dataset.id);
 });
 $('#m').addEventListener('keydown',e=>{const w=e.target.closest('.w');if(w&&e.key==='Enter'&&!e.target.closest('[data-fav]'))detail(w.dataset.id)});
 $('#m').addEventListener('input',e=>{if(e.target.id==='q'){stack[stack.length-1].q=e.target.value;draw()}});
 
-const V=Date.now();const T=f=>fetch(f+'?v='+V,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.text()});T('m.json').then(JSON.parse).then(m=>Promise.all([T('h.txt'),...[...Array(m.d)].map((_,i)=>T('d'+i+'.txt'))])).then(a=>{const j=JSON.parse(a[0]);j.vini=[].concat(...a.slice(1).map(x=>JSON.parse(x)));return j}).then(j=>{D=j;D.vini.forEach(w=>{if(w.t==='Macerati')w.t='Vini macerati'});ordL=j.ordine||[];NAZ=j.nazioni||[];$('#agg').textContent=j.agg||'';go(root())}).catch(()=>{$('#m').innerHTML='<p class="nothing">Impossibile caricare la carta. Riprova tra poco.</p>'});
+const V=Date.now();const T=f=>fetch(f+'?v='+V,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.text()});T('m.json').then(JSON.parse).then(m=>Promise.all([T('h.txt'),...[...Array(m.d)].map((_,i)=>T('d'+i+'.txt'))])).then(a=>{const j=JSON.parse(a[0]);j.vini=[].concat(...a.slice(1).map(x=>JSON.parse(x)));return j}).then(j=>{D=j;D.vini.forEach(w=>{if(w.t==='Macerati')w.t='Vini macerati'});ordL=j.ordine||[];NAZ=j.nazioni||[];$('#agg').textContent=j.agg||'';go(root());favCount()}).catch(()=>{$('#m').innerHTML='<p class="nothing">Impossibile caricare la carta. Riprova tra poco.</p>'});
 }
 </script>
 </body>
