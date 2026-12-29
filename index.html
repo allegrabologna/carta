@@ -96,7 +96,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TIPI=['Champagne','Spumanti bianchi','Spumanti rosati','Spumanti rossi','Vini bianchi','Macerati','Vini rosati','Vini rossi','Vini da dessert','Distillati','Birre','Altro'];
+const TIPI=['Champagne','Spumanti bianchi','Spumanti rosati','Spumanti rossi','Vini bianchi','Vini macerati','Vini rosati','Vini rossi','Vini da dessert','Distillati','Birre','Altro'];
 const DOT={b:'#e9d23c',r:'#8e1b2c',o:'#f2a0ad'};
 const eur=n=>n==null?'':'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' lt':ml+' ml';
@@ -112,7 +112,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const alpha=(a,b)=>norm(a).localeCompare(norm(b));
 const group=(arr,key,sort)=>{const m=new Map();for(const w of arr){const k=key(w);if(!k)continue;(m.get(k)||m.set(k,[]).get(k)).push(w)}return [...m].sort((x,y)=>(sort||alpha)(x[0],y[0]))};
 const vit1=w=>String(w.v||'').split(',')[0].replace(/\(.*?\)/g,'').trim();
-const dot=w=>w.t==='Macerati'?'#e48a2a':DOT[w.col]||(w.t.includes('ross')?DOT.r:w.t.includes('rosat')?DOT.o:DOT.b);
+const dot=w=>w.t==='Vini macerati'?'#e48a2a':DOT[w.col]||(w.t.includes('ross')?DOT.r:w.t.includes('rosat')?DOT.o:DOT.b);
 
 /* ---------- nodi ---------- */
 const menu=(title,items)=>({title,kind:'menu',items});
@@ -185,7 +185,7 @@ $('#m').addEventListener('click',e=>{
 $('#m').addEventListener('keydown',e=>{const w=e.target.closest('.w');if(w&&e.key==='Enter'&&!e.target.closest('[data-fav]'))detail(w.dataset.id)});
 $('#m').addEventListener('input',e=>{if(e.target.id==='q'){stack[stack.length-1].q=e.target.value;draw()}});
 
-const V=Date.now();const T=f=>fetch(f+'?v='+V,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.text()});T('m.json').then(JSON.parse).then(m=>Promise.all([T('h.txt'),...[...Array(m.d)].map((_,i)=>T('d'+i+'.txt'))])).then(a=>{const j=JSON.parse(a[0]);j.vini=[].concat(...a.slice(1).map(x=>JSON.parse(x)));return j}).then(j=>{D=j;ordL=j.ordine||[];NAZ=j.nazioni||[];$('#agg').textContent=j.agg||'';go(root())}).catch(()=>{$('#m').innerHTML='<p class="nothing">Impossibile caricare la carta. Riprova tra poco.</p>'});
+const V=Date.now();const T=f=>fetch(f+'?v='+V,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.text()});T('m.json').then(JSON.parse).then(m=>Promise.all([T('h.txt'),...[...Array(m.d)].map((_,i)=>T('d'+i+'.txt'))])).then(a=>{const j=JSON.parse(a[0]);j.vini=[].concat(...a.slice(1).map(x=>JSON.parse(x)));return j}).then(j=>{D=j;D.vini.forEach(w=>{if(w.t==='Macerati')w.t='Vini macerati'});ordL=j.ordine||[];NAZ=j.nazioni||[];$('#agg').textContent=j.agg||'';go(root())}).catch(()=>{$('#m').innerHTML='<p class="nothing">Impossibile caricare la carta. Riprova tra poco.</p>'});
 }
 </script>
 </body>
