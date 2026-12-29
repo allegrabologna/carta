@@ -59,7 +59,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 .menu .mh{margin:18px 30px 8px}
 .menu .mh:first-child{margin-top:6px}
 .menu button{display:block;width:100%;text-align:left;padding:7px 24px 7px 36px;font-size:clamp(20px,4.6vw,30px);line-height:1.3}
-.menu small{font-size:.55em;color:var(--mute);margin-left:6px}
+.menu.home button{font-size:clamp(24px,5.6vw,36px);padding-top:9px;padding-bottom:9px}.menu small{font-size:.55em;color:var(--mute);margin-left:6px}
 .grp{font-size:clamp(20px,4.4vw,28px);text-transform:uppercase;text-align:center;margin:18px 30px 0;padding-bottom:6px;border-bottom:1px solid #b9a3a6;letter-spacing:.02em}
 .prod{font-size:clamp(22px,5vw,32px);margin:12px 30px 4px 36px;line-height:1.15}
 .w{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:end;gap:0 10px;padding:8px 6px 8px 40px;margin-right:12px;cursor:pointer}
@@ -146,7 +146,7 @@ const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a
 function draw(){
   const n=stack[stack.length-1],m=$('#m');
   $('#crumb').textContent=n.title;$('#back').style.visibility=stack.length>1||n.kind==='search'?'visible':'hidden';
-  if(n.kind==='menu'){m.innerHTML=`<ul class="menu">${n.items.map(([l,f,c],i)=>f===null?`<li class="grp mh">${esc(l)}</li>`:`<li><button data-i="${i}">${esc(l)}</button></li>`).join('')}</ul>`}
+  if(n.kind==='menu'){m.innerHTML=`<ul class="menu${n.title==='Carta dei vini'?' home':''}">${n.items.map(([l,f,c],i)=>f===null?`<li class="grp mh">${esc(l)}</li>`:`<li><button data-i="${i}">${esc(l)}</button></li>`).join('')}</ul>`}
   else if(n.kind==='list'){
     if(!n.wines.length){m.innerHTML=`<p class="nothing">${n.opts.fav?'Tocca il cuore accanto a un vino per aggiungerlo ai preferiti.':'Nessun vino.'}</p>`}
     else if(!n.by)m.innerHTML=byProd(n.wines,n.opts);
