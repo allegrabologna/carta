@@ -43,7 +43,7 @@ header button{height:56px;display:grid;place-items:center}
 header button svg{width:30px;height:30px;fill:none;stroke:var(--w);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 header img{height:52px;justify-self:center;cursor:pointer}header #back{justify-self:start;width:56px}header .rt{display:flex;justify-self:end}header .rt button{width:52px}#favs{position:relative}#favs svg{fill:#f2c200;stroke:#8a6d00;stroke-width:1.6}#favn{position:absolute;top:6px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--w);color:#fff;font-size:12px;line-height:19px;font-weight:600;text-align:center}#favn[hidden]{display:none}
 #crumb{border-top:1px solid #8a8284;border-bottom:1px solid #8a8284;text-align:center;padding:6px 10px;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0 24px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0 64px}
 footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 </style>
 <div class="app">
@@ -91,8 +91,10 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 #det td:first-child{color:var(--mute);width:42%}
 #det .ft{display:flex;justify-content:space-between;align-items:center;padding:6px 16px 14px;font-size:11px;color:#888}
 #det .ft img{height:34px}
+#lang{position:fixed;right:max(12px,calc(50% - 438px));bottom:14px;z-index:40;min-width:44px;height:34px;padding:0 10px;border-radius:17px;background:#fff;color:var(--w);border:1.5px solid var(--w);font-size:14px;font-weight:600;letter-spacing:.04em;box-shadow:0 2px 8px rgb(0 0 0/.18)}
 </style>
 <dialog id="det"></dialog>
+<button id="lang" aria-label="Language / Lingua">EN</button>
 
 <script>
 {
@@ -100,10 +102,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIPI=['Champagne','Spumanti bianchi','Spumanti rosati','Spumanti rossi','Vini bianchi','Vini macerati','Vini rosati','Vini rossi','Vini da dessert','Distillati','Birre','Altro'];
 const DOT={b:'#e9d23c',r:'#8e1b2c',o:'#f2a0ad'};
-const eur=n=>n==null?'':'€ '+Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' lt':ml+' ml';
+const eur=n=>n==null?'':'€ '+Number(n).toLocaleString(L==='en'?'en-GB':'it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=ml=>ml>=1000?(ml/1000).toLocaleString(L==='en'?'en-GB':'it-IT')+(L==='en'?' l':' lt'):ml+' ml';
 const fmtN=ml=>({375:'Mezza bottiglia',750:'Bottiglia',1500:'Magnum',3000:'Jéroboam',1000:'Litro'}[ml]||'Bottiglia')+' ('+fmt(ml)+')';
-let D=null,ordL=[],NAZ=[];const ALLV=()=>D?D.vini:[];
+let L='it';try{L=localStorage.getItem('allegra-lingua')==='en'?'en':'it'}catch{}const EN={"Carta dei vini": "Wine list", "Vini al calice": "Wines by the glass", "Vini per tipologia": "Wines by type", "Vini per regione": "Wines by region", "Vini per vitigno": "Wines by grape variety", "Vini per produttore": "Wines by producer", "Grandi formati da raffreddare": "Large formats to chill", "I miei preferiti": "My favourites", "Cerca": "Search", "Altre zone": "Other areas", "Spumanti": "Sparkling wines", "Vini fermi": "Still wines", "Spumanti bianchi": "White sparkling wines", "Spumanti rosati": "Rosé sparkling wines", "Spumanti rossi": "Red sparkling wines", "Vini bianchi": "White wines", "Vini macerati": "Orange wines (skin contact)", "Vini rosati": "Rosé wines", "Vini rossi": "Red wines", "Vini da dessert": "Dessert wines", "Italia": "Italy", "Francia": "France", "Germania": "Germany", "Croazia": "Croatia", "Slovacchia": "Slovakia", "Spagna": "Spain", "Svizzera": "Switzerland", "Ungheria": "Hungary", "Piemonte": "Piedmont", "Lombardia": "Lombardy", "Toscana": "Tuscany", "Puglia": "Apulia", "Sicilia": "Sicily", "Sardegna": "Sardinia", "Alsazia": "Alsace", "Alta Loira": "Upper Loire", "Borgogna": "Burgundy", "Linguadoca-Rossiglione": "Languedoc-Roussillon", "Provenza": "Provence", "Savoia": "Savoie", "Sud-Ovest": "South West France", "Valle del Rodano": "Rhône Valley", "Valle della Loira": "Loire Valley", "Bassa Austria": "Lower Austria", "Stiria": "Styria", "Mosella": "Mosel", "Palatinato": "Pfalz", "Renania-Palatinato": "Rhineland-Palatinate", "Australia Meridionale": "South Australia", "Australia Occidentale": "Western Australia", "Regione Spalatino-Dalmata": "Split-Dalmatia", "Litorale Sloveno": "Slovenian Littoral", "Castiglia-La Mancia": "Castilla-La Mancha", "Castilla y Leòn": "Castilla y León", "Catalogna": "Catalonia", "Galizia": "Galicia", "Isole Canarie": "Canary Islands", "Paesi Baschi": "Basque Country", "Canton Vallese": "Valais", "Transdanubio Centrale": "Central Transdanubia", "Frizzante": "Frizzante (lightly sparkling)", "Lambrusco sui lieviti": "Lambrusco, refermented in bottle", "Metodo Charmat": "Charmat method", "Metodo ancestrale": "Ancestral method", "Metodo classico": "Traditional method", "Ossidativo": "Oxidative", "Passito in vigna": "Passito, dried on the vine", "Passito su graticci": "Passito, dried on racks", "Prosecco metodo Charmat": "Prosecco, Charmat method", "Sui lieviti": "Refermented in bottle (on the lees)", "Vino Chinato": "Vino Chinato (aromatised wine)", "Vino liquoroso": "Fortified wine", "Pinot nero": "Pinot Noir", "Pinot bianco": "Pinot Blanc", "Pinot grigio": "Pinot Gris", "Pinot meunier": "Pinot Meunier", "Carignano": "Carignan", "Malbech": "Malbec", "Grenache bianco": "Grenache Blanc", "Grenache grigio": "Grenache Gris", "Riesling Renano": "Riesling", "Riesling Italico": "Welschriesling", "Moscato bianco": "Muscat Blanc", "Moscato giallo": "Yellow Muscat", "Moscato nero": "Black Muscat", "Portoghese": "Portugieser", "1 Litro": "1 Litre"};const tr=s=>L==='en'&&EN[s]!=null?EN[s]:s;const trT=s=>L==='en'?String(s).split(/(: | - |, )/).map(tr).join(''):s;const UI={it:{nothingFav:'Tocca il cuore accanto a un vino per aggiungerlo ai preferiti.',none:'Nessun vino.',ph:'Cerca vino, produttore, vitigno, zona…',two:'Scrivi almeno due lettere.',nf:'Nessun vino trovato.',glass:'calice ',and:' e ',back:'Indietro',favs:'I miei preferiti',find:'Cerca',close:'Chiudi',fav:'Preferito',start:'Tocca qui per iniziare'},en:{nothingFav:'Tap the heart next to a wine to add it to your favourites.',none:'No wines.',ph:'Search wine, producer, grape, area…',two:'Type at least two letters.',nf:'No wines found.',glass:'glass ',and:' and ',back:'Back',favs:'My favourites',find:'Search',close:'Close',fav:'Favourite',start:'Tap here to start'}};const U=k=>UI[L][k];let D=null,ordL=[],NAZ=[];const ALLV=()=>D?D.vini:[];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('allegra-preferiti')||'[]'))}catch{}
 const celebra=f=>{f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');for(let i=0;i<8;i++){const s=document.createElement('span');s.className='bu';const a=i*Math.PI/4,r=20+Math.random()*6;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');if(i%2)s.style.background='#f2c200';f.appendChild(s);setTimeout(()=>s.remove(),600)}setTimeout(()=>f.classList.remove('pop'),520);const n=document.getElementById('favn');if(n){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}};const favCount=()=>{const e=document.getElementById('favn');if(!e)return;const n=D?D.vini.filter(w=>fav.has(w.id)).length:fav.size;e.textContent=n;e.hidden=!n};const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{};favCount()};const favNode=()=>lista('I miei preferiti',ALLV().filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true,noPP:true,prov:true});
 const stack=[];
@@ -119,9 +121,9 @@ const dot=w=>w.t==='Vini macerati'?'#e48a2a':DOT[w.col]||(w.t.includes('ross')?D
 /* ---------- nodi ---------- */
 const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
-const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
+const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean).map(g=>L==='en'?g.replace(/^(.*?)(\s*\(.*\))?$/,(m,n,q)=>tr(n.trim())+(q||'')):g);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+U('and')+a[a.length-1]};
 const ordLuogoR=(a,b)=>{const i=x=>{const k=ordL.findIndex(l=>l.split(', ').slice(1).join(', ')===x);return k<0?999:k};return i(a)-i(b)||alpha(a,b)};
-const GF={1000:'1 Litro',1500:'Magnum',3000:'Jéroboam',4500:'Réhoboam',5000:'Jéroboam',6000:'Mathusalem',9000:'Salmanazar',12000:'Balthazar',15000:'Nabuchodonosor'};const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const fH=f&&!(w.ml>750&&GF[w.ml])?esc(f):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
+const GF={1000:'1 Litro',1500:'Magnum',3000:'Jéroboam',4500:'Réhoboam',5000:'Jéroboam',6000:'Mathusalem',9000:'Salmanazar',12000:'Balthazar',15000:'Nabuchodonosor'};const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const fH=f&&!(w.ml>750&&GF[w.ml])?esc(f):'';const naz=opts.noNaz?fH:[esc(tr(w.naz||'')),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):tr(reg)),naz].filter(Boolean).join('<br>')};
 const soloCalice=w=>w.c&&w.pr==null;
 function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
@@ -140,23 +142,23 @@ function root(){
 /* ---------- render ---------- */
 const heart='<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.3 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
 function row(w,opts){
-  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}${!opts.calice&&w.ml>750&&GF[w.ml]?' - <b class="mg">'+GF[w.ml]+'</b>':''}</span></div><div class="s" x-apple-data-detectors="false">${sub(w,opts)}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?'calice '+eur(w.c):(w.pr==null&&w.c?'calice '+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="Preferito">${heart}</button></div>`;
+  return `<div class="w" data-id="${esc(w.id)}" role="button" tabindex="0"><div class="t"><i class="${/^(Spumanti|Champagne)/.test(w.t)?'fz':''}" style="background-color:${dot(w)}"></i><span>${esc(w.n)}${w.a?' '+esc(w.a):''}${w.sp&&!norm(w.n).includes(norm(w.sp))?' '+esc(w.sp):''}${!opts.calice&&w.ml>750&&GF[w.ml]?' - <b class="mg">'+tr(GF[w.ml])+'</b>':''}</span></div><div class="s" x-apple-data-detectors="false">${sub(w,opts)}</div><div class="pr" style="grid-row:2/4;grid-column:2;align-self:end">${opts.calice&&w.c?U('glass')+eur(w.c):(w.pr==null&&w.c?U('glass')+eur(w.c):eur(w.pr))}</div><div class="v">${esc(uve(w.v))}</div><button class="h" data-fav="${esc(w.id)}" aria-pressed="${fav.has(w.id)}" aria-label="${U('fav')}">${heart}</button></div>`;
 }
 const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join(''):group(ws,w=>w.p).map(([p,wp])=>(opts.noProd?'':`<h3 class="prod">${esc(p)}</h3>`)+wp.sort((a,b)=>(opts.tipoOrd?ordR(a.t)-ordR(b.t):0)||alpha(a.n,b.n)||String(a.a||'').localeCompare(b.a||'')).map(w=>row(w,opts)).join('')).join('');
 function draw(){
   const n=stack[stack.length-1],m=$('#m');
-  $('#crumb').textContent=n.title;$('#back').style.visibility=stack.length>1||n.kind==='search'?'visible':'hidden';
-  if(n.kind==='menu'){m.innerHTML=`<ul class="menu${n.title==='Carta dei vini'?' home':''}">${n.items.map(([l,f,c],i)=>f===null?`<li class="grp mh">${esc(l)}</li>`:`<li><button data-i="${i}">${esc(l)}</button></li>`).join('')}</ul>`}
+  $('#crumb').textContent=trT(n.title);$('#back').style.visibility=stack.length>1||n.kind==='search'?'visible':'hidden';
+  if(n.kind==='menu'){m.innerHTML=`<ul class="menu${n.title==='Carta dei vini'?' home':''}">${n.items.map(([l,f,c],i)=>f===null?`<li class="grp mh">${esc(tr(l))}</li>`:`<li><button data-i="${i}">${esc(tr(l))}</button></li>`).join('')}</ul>`}
   else if(n.kind==='list'){
-    if(!n.wines.length){m.innerHTML=`<p class="nothing">${n.opts.fav?'Tocca il cuore accanto a un vino per aggiungerlo ai preferiti.':'Nessun vino.'}</p>`}
+    if(!n.wines.length){m.innerHTML=`<p class="nothing">${n.opts.fav?U('nothingFav'):U('none')}</p>`}
     else if(!n.by)m.innerHTML=byProd(n.wines,n.opts);
-    else m.innerHTML=group(n.wines,n.by,n.opts.sort).map(([g,wg])=>`<h2 class="grp">${esc(g)}</h2>`+byProd(wg,n.opts)).join('');
+    else m.innerHTML=group(n.wines,n.by,n.opts.sort).map(([g,wg])=>`<h2 class="grp">${esc(tr(g))}</h2>`+byProd(wg,n.opts)).join('');
   }else{
-    if(!$('#q')){m.innerHTML='<div class="srch"><input id="q" type="search" placeholder="Cerca vino, produttore, vitigno, zona…" aria-label="Cerca"></div><div id="res"></div>';$('#q').value=n.q||'';setTimeout(()=>$('#q').focus(),50)}
+    if(!$('#q')){m.innerHTML='<div class="srch"><input id="q" type="search" placeholder="'+U('ph')+'" aria-label="'+U('find')+'"></div><div id="res"></div>';$('#q').value=n.q||'';setTimeout(()=>$('#q').focus(),50)}
     const q=norm(n.q).trim(),r=$('#res');
-    if(q.length<2){r.innerHTML='<p class="nothing">Scrivi almeno due lettere.</p>';return}
+    if(q.length<2){r.innerHTML='<p class="nothing">'+U('two')+'</p>';return}
     const ws=D.vini.filter(w=>!soloCalice(w)&&norm([w.n,w.p,w.v,w.l,w.z,w.d,w.a].join(' ')).includes(q));
-    r.innerHTML=ws.length?group(ws,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([g,wg])=>`<h2 class="grp">${esc(g)}</h2>`+byProd(wg,{})).join(''):'<p class="nothing">Nessun vino trovato.</p>';
+    r.innerHTML=ws.length?group(ws,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([g,wg])=>`<h2 class="grp">${esc(tr(g))}</h2>`+byProd(wg,{})).join(''):'<p class="nothing">'+U('nf')+'</p>';
     return;
   }
   m.scrollTop=n.scroll||0;
@@ -165,12 +167,14 @@ function go(node){const cur=stack[stack.length-1];if(cur)cur.scroll=$('#m').scro
 function detail(id){
   const w=D.vini.find(x=>x.id===id);if(!w)return;
   const cur=stack[stack.length-1],cal=!!(cur&&cur.opts&&cur.opts.calice&&w.c);
-  const rows=[['Produttore',w.p],['Denominazione d’origine',w.d],['Tipologia',w.s==='Macerato'?'Vino macerato':(!w.s||w.s==='Tranquillo')?(({b:'Bianco',r:'Rosso',o:'Rosato'}[w.col||(/ross/i.test(w.t)?'r':/rosat/i.test(w.t)?'o':/bianc/i.test(w.t)?'b':'')]||'Vino')+' fermo'):[w.s,{b:'bianco',r:'rosso',o:'rosato'}[w.col]||''].join(' ').trim()],['Zona di produzione',[w.naz,w.l.split(', ').slice(1).join(', '),w.z].filter(Boolean).join(' - ')],['Vitigno',uve(w.v)],['Gradi',w.g?w.g+'%':''],['Prezzo '+(fmtN(w.ml).replace(/ \(.*/,'').toLowerCase())+' ('+fmt(w.ml)+')',cal?'':eur(w.pr)],['Prezzo al calice',w.c&&(cal||w.pr==null)?eur(w.c):'']].filter(r=>r[1]);
-  $('#det').innerHTML=`<div class="hd"><span>${esc(w.n)}${w.a?' '+esc(w.a):''}</span><button aria-label="Chiudi" id="dx">×</button></div><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table><div class="ft"><span>${esc(w.id)}</span><img src="logo.svg" alt=""></div>`;
+  const col=w.col||(/ross/i.test(w.t)?'r':/rosat/i.test(w.t)?'o':/bianc/i.test(w.t)?'b':'');const tipoIT=w.s==='Macerato'?'Vino macerato':(!w.s||w.s==='Tranquillo')?(({b:'Bianco',r:'Rosso',o:'Rosato'}[col]||'Vino')+' fermo'):[w.s,{b:'bianco',r:'rosso',o:'rosato'}[w.col]||''].join(' ').trim();const tipoEN=w.s==='Macerato'?'Orange wine (skin contact)':(!w.s||w.s==='Tranquillo')?('Still '+({b:'white',r:'red',o:'rosé'}[col]||'wine')):tr(w.s)+({b:' – white',r:' – red',o:' – rosé'}[w.col]||'');const fN=L==='en'?(({375:'Half-bottle',750:'Bottle',1500:'Magnum',3000:'Jéroboam',1000:'Litre'}[w.ml]||'Bottle')+' price ('+fmt(w.ml)+')'):'Prezzo '+(fmtN(w.ml).replace(/ \(.*/,'').toLowerCase())+' ('+fmt(w.ml)+')';const K=L==='en'?['Producer','Appellation','Type','Production area','Grape variety','Alcohol','Price per glass']:['Produttore','Denominazione d’origine','Tipologia','Zona di produzione','Vitigno','Gradi','Prezzo al calice'];const rows=[[K[0],w.p],[K[1],w.d],[K[2],L==='en'?tipoEN:tipoIT],[K[3],[tr(w.naz),tr(w.l.split(', ').slice(1).join(', ')),w.z].filter(Boolean).join(' - ')],[K[4],uve(w.v)],[K[5],w.g?w.g+'%':''],[fN,cal?'':eur(w.pr)],[K[6],w.c&&(cal||w.pr==null)?eur(w.c):'']].filter(r=>r[1]);
+  $('#det').innerHTML=`<div class="hd"><span>${esc(w.n)}${w.a?' '+esc(w.a):''}</span><button aria-label="${U('close')}" id="dx">×</button></div><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table><div class="ft"><span>${esc(w.id)}</span><img src="logo.svg" alt=""></div>`;
   $('#det').showModal();$('#dx').onclick=()=>$('#det').close();
 }
 
 /* ---------- eventi ---------- */
+const applyLang=()=>{document.documentElement.lang=L;$('#lang').textContent=L==='en'?'IT':'EN';$('#back').setAttribute('aria-label',U('back'));$('#favs').setAttribute('aria-label',U('favs'));$('#find').setAttribute('aria-label',U('find'));$('#cover').setAttribute('aria-label',U('start'))};
+$('#lang').onclick=()=>{L=L==='en'?'it':'en';try{localStorage.setItem('allegra-lingua',L)}catch{};applyLang();if(stack.length){const c=stack[stack.length-1];if(c.kind==='search')$('#m').innerHTML='';else c.scroll=$('#m').scrollTop;if(stack.length===1)stack[0]=root();draw()}};applyLang();
 const start=()=>{$('#cover').hidden=true};
 $('#cover').addEventListener('click',start);$('#cover').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')start()});
 $('#det').addEventListener('click',e=>{if(e.target===$('#det'))$('#det').close()});
