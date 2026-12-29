@@ -56,6 +56,8 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 
 <style>
 .menu{list-style:none;margin:0;padding:8px 0}
+.menu .mh{margin:18px 30px 8px}
+.menu .mh:first-child{margin-top:6px}
 .menu button{display:block;width:100%;text-align:left;padding:7px 24px 7px 36px;font-size:clamp(20px,4.6vw,30px);line-height:1.3}
 .menu small{font-size:.55em;color:var(--mute);margin-left:6px}
 .grp{font-size:clamp(20px,4.4vw,28px);text-transform:uppercase;text-align:center;margin:18px 30px 0;padding-bottom:6px;border-bottom:1px solid #b9a3a6;letter-spacing:.02em}
@@ -125,7 +127,7 @@ function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
   const items=[
     ['Vini al calice',()=>lista('Vini al calice',ALL.filter(w=>w.c),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),calice:true,noPP:true,prov:true})],
-    ['Vini per tipologia',()=>{const nodo=(t,wt)=>t==='Champagne'?lista(t,wt,null,{zona:true,noPP:true}):/^Spumanti (bianchi|rosati|rossi)$/.test(t)?menu('Vini per tipologia: '+t,group(wt,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>lista(t+' - '+n,wn,w=>w.l.split(', ').slice(1).join(', ')||n,{sort:ordLuogoR,noNaz:true,prov:n==='Italia',noPP:true}),wn.length])):menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')]));const sub=(title,ws)=>menu('Vini per tipologia: '+title,group(ws,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>nodo(t,wt),wt.length]));const fam=t=>t==='Champagne'?'Champagne':/^Spumanti/.test(t)?'Spumanti':t==='Vini da dessert'?'Vini da dessert':'Vini fermi';const FAM=['Champagne','Spumanti','Vini fermi','Vini da dessert'];return menu('Vini per tipologia',group(W,w=>fam(w.t),(a,b)=>FAM.indexOf(a)-FAM.indexOf(b)).map(([f,wf])=>[f,()=>f==='Spumanti'||f==='Vini fermi'?sub(f,wf):nodo(f,wf),wf.length]))}],
+    ['Vini per tipologia',()=>{const nodo=(t,wt)=>t==='Champagne'?lista(t,wt,null,{zona:true,noPP:true}):/^Spumanti (bianchi|rosati|rossi)$/.test(t)?menu('Vini per tipologia: '+t,group(wt,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>lista(t+' - '+n,wn,w=>w.l.split(', ').slice(1).join(', ')||n,{sort:ordLuogoR,noNaz:true,prov:n==='Italia',noPP:true}),wn.length])):t==='Vini da dessert'?menu('Vini per tipologia: '+t,group(wt,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])):menu('Vini per tipologia: '+t,(()=>{const out=[];let cur=null;group(wt,w=>w.l,ordLuogo).forEach(([l,wl])=>{const n=l.split(', ')[0],r=l.split(', ').slice(1).join(', ')||n;if(n!==cur){out.push([n,null]);cur=n}out.push([r,()=>lista('Vini per tipologia: '+t+' - '+l,wl,w=>w.z||'Altre zone')])});return out})());const sub=(title,ws)=>menu('Vini per tipologia: '+title,group(ws,w=>w.t,(a,b)=>ordT(a)-ordT(b)).map(([t,wt])=>[t,()=>nodo(t,wt),wt.length]));const fam=t=>t==='Champagne'?'Champagne':/^Spumanti/.test(t)?'Spumanti':t==='Vini da dessert'?'Vini da dessert':'Vini fermi';const FAM=['Champagne','Spumanti','Vini fermi','Vini da dessert'];return menu('Vini per tipologia',group(W,w=>fam(w.t),(a,b)=>FAM.indexOf(a)-FAM.indexOf(b)).map(([f,wf])=>[f,()=>f==='Spumanti'||f==='Vini fermi'?sub(f,wf):nodo(f,wf),wf.length]))}],
     ['Vini per regione',()=>menu('Vini per regione',group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).map(([n,wn])=>[n,()=>menu('Vini per regione: '+n,group(wn,w=>w.l,ordLuogo).map(([l,wl])=>[l.split(', ').slice(1).join(', ')||l,()=>lista('Vini per regione: '+l,wl,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wl.length])),wn.length]))],
     ['Vini per vitigno',()=>menu('Vini per vitigno',group(W,vit1).map(([v,wv])=>[v,()=>lista('Vini per vitigno: '+v,wv,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wv.length]))],
     ['Vini per produttore',()=>menu('Vini per produttore',group(W,w=>w.p).map(([p,wp])=>[p,()=>lista(p,wp,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),noProd:true}),wp.length]))],
@@ -145,7 +147,7 @@ const byProd=(ws,opts)=>opts.flat?ws.slice().sort((a,b)=>alpha(a.p,b.p)||alpha(a
 function draw(){
   const n=stack[stack.length-1],m=$('#m');
   $('#crumb').textContent=n.title;$('#back').style.visibility=stack.length>1||n.kind==='search'?'visible':'hidden';
-  if(n.kind==='menu'){m.innerHTML=`<ul class="menu">${n.items.map(([l,,c],i)=>`<li><button data-i="${i}">${esc(l)}</button></li>`).join('')}</ul>`}
+  if(n.kind==='menu'){m.innerHTML=`<ul class="menu">${n.items.map(([l,f,c],i)=>f===null?`<li class="grp mh">${esc(l)}</li>`:`<li><button data-i="${i}">${esc(l)}</button></li>`).join('')}</ul>`}
   else if(n.kind==='list'){
     if(!n.wines.length){m.innerHTML=`<p class="nothing">${n.opts.fav?'Tocca il cuore accanto a un vino per aggiungerlo ai preferiti.':'Nessun vino.'}</p>`}
     else if(!n.by)m.innerHTML=byProd(n.wines,n.opts);
