@@ -131,7 +131,6 @@ function root(){
     ['Vini per regione',()=>menu('Vini per regione',(()=>{const out=[];let cur=null;group(W,w=>w.l,ordLuogo).forEach(([l,wl])=>{const n=l.split(', ')[0],r=l.split(', ').slice(1).join(', ')||n;if(n!==cur){out.push([n,null]);cur=n}out.push([r,()=>lista('Vini per regione: '+l,wl,null,{noPP:true,prov:n==='Italia',tipoOrd:true}),wl.length])});return out})())],
     ['Vini per vitigno',()=>menu('Vini per vitigno',group(W,vit1).map(([v,wv])=>[v,()=>lista('Vini per vitigno: '+v,wv,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),prov:true,noPP:true}),wv.length]))],
     ['Vini per produttore',()=>menu('Vini per produttore',(()=>{const out=[];group(W,w=>w.naz,(a,b)=>(NAZ.indexOf(a)+1||99)-(NAZ.indexOf(b)+1||99)).forEach(([n,wn])=>{out.push([n,null]);group(wn,w=>w.p).forEach(([p,wp])=>out.push([p,()=>lista(p,wp,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),noProd:true,prov:true}),wp.length]))});return out})())],
-    ['Vini per zona di produzione',()=>menu('Vini per zona di produzione',group(W,w=>w.l,ordLuogo).map(([l,wl])=>[l,()=>menu('Vini per zona: '+l,group(wl,w=>w.z||'Altre zone').map(([z,wz])=>[z,()=>lista('Vini per zona: '+z,wz,w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b)}),wz.length])),wl.length]))],
     ['Grandi formati',()=>lista('Grandi formati',W.filter(w=>w.ml>750),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),flat:true})]
   ];
   if(fav.size)items.push(['I miei preferiti',()=>lista('I miei preferiti',ALL.filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true})]);
