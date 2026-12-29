@@ -72,7 +72,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 .w .pr{font-size:13px;color:#222;text-align:right;white-space:nowrap}
 .w .h{grid-row:1/4;grid-column:3;align-self:center;width:44px;height:44px;display:grid;place-items:center}
 .w .h svg{width:26px;height:26px;fill:transparent;stroke:var(--w);stroke-width:2}
-.w .h[aria-pressed=true] svg{fill:var(--w)}
+.w .h[aria-pressed=true] svg{fill:var(--w)}.w .h{position:relative}@keyframes hpop{0%{transform:scale(1)}25%{transform:scale(.7)}55%{transform:scale(1.35)}75%{transform:scale(.92)}100%{transform:scale(1)}}.w .h.pop svg{animation:hpop .5s ease-out}.w .h .bu{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--w);pointer-events:none;animation:hbu .55s ease-out forwards}@keyframes hbu{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}@keyframes nbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}#favn.bump{animation:nbump .4s ease-out}@media (prefers-reduced-motion:reduce){.w .h.pop svg,.w .h .bu,#favn.bump{animation:none}.w .h .bu{display:none}}
 .srch{padding:10px 24px}
 .srch input{width:100%;font:inherit;font-size:18px;padding:10px 14px;border:1px solid var(--line);border-radius:6px;color:var(--w)}
 .nothing{padding:30px;text-align:center;color:var(--mute)}
@@ -105,7 +105,7 @@ const fmt=ml=>ml>=1000?(ml/1000).toLocaleString('it-IT')+' lt':ml+' ml';
 const fmtN=ml=>({375:'Mezza bottiglia',750:'Bottiglia',1500:'Magnum',3000:'Jéroboam',1000:'Litro'}[ml]||'Bottiglia')+' ('+fmt(ml)+')';
 let D=null,ordL=[],NAZ=[];const ALLV=()=>D?D.vini:[];
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('allegra-preferiti')||'[]'))}catch{}
-const favCount=()=>{const e=document.getElementById('favn');if(!e)return;const n=D?D.vini.filter(w=>fav.has(w.id)).length:fav.size;e.textContent=n;e.hidden=!n};const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{};favCount()};const favNode=()=>lista('I miei preferiti',ALLV().filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true,noPP:true,prov:true});
+const celebra=f=>{f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');for(let i=0;i<8;i++){const s=document.createElement('span');s.className='bu';const a=i*Math.PI/4,r=20+Math.random()*6;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');if(i%2)s.style.background='#f2c200';f.appendChild(s);setTimeout(()=>s.remove(),600)}setTimeout(()=>f.classList.remove('pop'),520);const n=document.getElementById('favn');if(n){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}};const favCount=()=>{const e=document.getElementById('favn');if(!e)return;const n=D?D.vini.filter(w=>fav.has(w.id)).length:fav.size;e.textContent=n;e.hidden=!n};const saveFav=()=>{try{localStorage.setItem('allegra-preferiti',JSON.stringify([...fav]))}catch{};favCount()};const favNode=()=>lista('I miei preferiti',ALLV().filter(w=>fav.has(w.id)),w=>w.t,{sort:(a,b)=>ordT(a)-ordT(b),fav:true,noPP:true,prov:true});
 const stack=[];
 
 const ordT=t=>{const i=TIPI.indexOf(t);return i<0?99:i};const TIPI_R=['Vini bianchi','Champagne','Spumanti bianchi','Vini macerati','Vini rosati','Spumanti rosati','Vini rossi','Spumanti rossi','Vini da dessert'];const ordR=t=>{const i=TIPI_R.indexOf(t);return i<0?99:i};
@@ -179,7 +179,7 @@ $('#home').onclick=()=>{stack.length=0;go(root())};
 $('#favs').onclick=()=>{const c=stack[stack.length-1];if(!(c.opts&&c.opts.fav))go(favNode())};$('#find').onclick=()=>{if(stack[stack.length-1].kind!=='search')go({title:'Cerca',kind:'search',q:''})};
 $('#m').addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]');
-  if(f){const id=f.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);saveFav();f.setAttribute('aria-pressed',fav.has(id));const cur=stack[stack.length-1];if(stack.length===1){stack[0]=root();draw()}else if(cur.opts&&cur.opts.fav){cur.scroll=$('#m').scrollTop;stack[stack.length-1]=favNode();stack[stack.length-1].scroll=cur.scroll;draw()}return}
+  if(f){const id=f.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);saveFav();f.setAttribute('aria-pressed',fav.has(id));if(fav.has(id))celebra(f);const cur=stack[stack.length-1];if(stack.length===1){stack[0]=root();draw()}else if(cur.opts&&cur.opts.fav){cur.scroll=$('#m').scrollTop;stack[stack.length-1]=favNode();stack[stack.length-1].scroll=cur.scroll;draw()}return}
   const b=e.target.closest('[data-i]');if(b){const n=stack[stack.length-1];go(n.items[+b.dataset.i][1]());return}
   const w=e.target.closest('.w');if(w)detail(w.dataset.id);
 });
