@@ -68,7 +68,7 @@ footer{background:#e2e2e2;color:#222;font-size:12px;padding:6px 14px}
 .w .t i.fz{background-image:radial-gradient(circle at 32% 66%,#fff 0 1.5px,transparent 1.9px),radial-gradient(circle at 62% 46%,#fff 0 1.15px,transparent 1.5px),radial-gradient(circle at 40% 30%,#fff 0 .9px,transparent 1.25px),radial-gradient(circle at 70% 76%,#fff 0 .8px,transparent 1.15px)}
 .w .s{font-size:13px;color:#3d2a2d;line-height:1.4}
 .w .s .pp{font-size:14px;font-weight:600;color:var(--w)}
-.w .v{font-size:12px;font-style:italic;color:#3d2a2d}
+.w .s .mg{font-size:14.5px;font-weight:600}.w .v{font-size:12px;font-style:italic;color:#3d2a2d}
 .w .pr{font-size:13px;color:#222;text-align:right;white-space:nowrap}
 .w .h{grid-row:1/4;grid-column:3;align-self:center;width:44px;height:44px;display:grid;place-items:center}
 .w .h svg{width:26px;height:26px;fill:transparent;stroke:var(--w);stroke-width:2}
@@ -121,7 +121,7 @@ const menu=(title,items)=>({title,kind:'menu',items});
 const lista=(title,wines,by,opts={})=>({title,kind:'list',wines,by,opts});
 const uve=v=>{const a=String(v||'').split(/\s*,\s*(?![^()]*\))/).filter(Boolean);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
 const ordLuogoR=(a,b)=>{const i=x=>{const k=ordL.findIndex(l=>l.split(', ').slice(1).join(', ')===x);return k<0?999:k};return i(a)-i(b)||alpha(a,b)};
-const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const naz=opts.noNaz?f:[w.naz,f].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),esc(naz)].filter(Boolean).join('<br>')};
+const sub=(w,opts)=>{const reg=w.l.split(', ').slice(1).join(', '),f=w.ml!==750&&!opts.calice?fmt(w.ml):'';const fH=f?(w.ml===1500?'<b class="mg">Magnum</b>':esc(f)):'';const naz=opts.noNaz?fH:[esc(w.naz||''),fH].filter(Boolean).join(', ');return [opts.noProd||opts.noPP?'':'<span class="pp">'+esc(w.p)+'</span>',opts.prov?esc(w.pv||''):'',esc(opts.zona?(w.z||''):reg),naz].filter(Boolean).join('<br>')};
 const soloCalice=w=>w.c&&w.pr==null;
 function root(){
   const ALL=D.vini,W=ALL.filter(w=>!soloCalice(w));
